@@ -5,8 +5,9 @@ __pycache__/
 
 .DS_Store
 
-# Fore
+# Data 
 data/3DStack13-1-*.npy
+data/geometries/Graphene_Si_STEM_experimental.xyz
 
 # zenodo flashcart models, download with `scripts/download_flashcart.py`
 models/flashcart_mad-pet
