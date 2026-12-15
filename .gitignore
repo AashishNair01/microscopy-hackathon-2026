@@ -5,4 +5,10 @@ __pycache__/
 
 .DS_Store
 
+# Fore
 data/3DStack13-1-*.npy
+
+# zenodo flashcart models, download with `scripts/download_flashcart.py`
+models/flashcart_mad-pet
+models/flashcart_spice
+models/flaschart_ablation
