@@ -13,3 +13,5 @@ data/geometries/Graphene_Si_STEM_experimental.xyz
 models/flashcart_mad-pet
 models/flashcart_spice
 models/flaschart_ablation
+
+data/simulation/
