@@ -6,6 +6,7 @@
 from pathlib import Path
 
 import numpy as np
+import torch
 from ase import Atoms
 from ase.calculators.singlepoint import SinglePointCalculator
 from ase.io import write
@@ -14,11 +15,21 @@ from flashcart.calculators import FlashCartCalculator
 
 # paths relative to the repository, so the script runs from any directory
 ROOT = Path(__file__).resolve().parent.parent
-MODEL_PATH = ROOT / "models" / "flashcart-omat24-1M" / "i3c5f32l2_s0"
+MODEL_PATH = ROOT / "models" / "flashcart_spice" / "i3c5f32l2_s0"
 
 LATTICE_CONSTANT = 2.46         # Å, as in data/geometries/Graphene_primitive.xyz
 BOX_HEIGHT = 20.0               # Å
 
+def load_flashcart():
+    is_accelerated = torch.cuda.is_available()
+    if is_accelerated :
+        # compiled prediction pads the graph, so it only recompiles when a system
+        # outgrows the padding (roughly once per grid size, ~20-30 s each)
+        calc = FlashCartCalculator(checkpoint=MODEL_PATH, device="cuda", compile_mode="mps")
+    else:
+        print("Flashcart: No acceleration hardware found, using default settings.")
+        calc = FlashCartCalculator(checkpoint=MODEL_PATH)
+    return calc
 
 def hexagonal_graphene_grid(n, m, a=LATTICE_CONSTANT):
     """Periodic graphene sheet of n x m primitive cells, with 2 atoms per cell."""
@@ -81,8 +92,8 @@ if __name__ == "__main__":
     n_sample = 3
     rng = np.random.default_rng(0)  # fixed seed, so a rerun gives the same holes
 
-    calc = FlashCartCalculator(checkpoint=MODEL_PATH)
-
+    calc = load_flashcart()
+ 
     for x in [5, 10, 20]:
         grid = hexagonal_graphene_grid(x, x)
         write(output / f"grid_{x}x{x}.xyz", grid, format="extxyz")
@@ -90,8 +101,11 @@ if __name__ == "__main__":
     for x in [5, 10, 20]:
         grid = hexagonal_graphene_grid(x, x)
         for s in [1.0, 2.5, 5.0]:             # Å, width of the hole
+            path = output / f"grid_{x}x{x}_hole_{s}.xyz"
+            if path.is_file(): continue
+
             k = min(2 * x**2, int(4 * s**2))  # number of removed atoms
-            print(f"Hole radius {s}, removing {k} atoms")
+            print(f"Grid size {x}; Hole radius {s}, removing {k} atoms")
         
             configurations = []
             for i in range(n_sample):
@@ -102,6 +116,7 @@ if __name__ == "__main__":
                 except Exception as e:
                     print(f" sample {i}: Error {e}")
 
-            path = output / f"grid_{x}x{x}_hole_{s}.xyz"
-            write(path, configurations, format="extxyz")
-            print(f" > saved {len(configurations)} configurations: {path}")
+            if len(configurations) > 0:
+                
+                write(path, configurations, format="extxyz")
+                print(f" > saved {len(configurations)} configurations: {path}")
