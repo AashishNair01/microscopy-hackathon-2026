@@ -5,4 +5,14 @@ __pycache__/
 
 .DS_Store
 
+# Data 
 data/3DStack13-1-*.npy
+data/geometries/Graphene_Si_STEM_experimental.xyz
+data/geometries/plots/Graphene_Si_STEM_experimental_*.jpg
+
+# zenodo flashcart models, download with `scripts/download_flashcart.py`
+models/flashcart_mad-pet
+models/flashcart_spice
+models/flaschart_ablation
+
+data/simulation/
