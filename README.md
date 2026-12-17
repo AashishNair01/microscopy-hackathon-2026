@@ -103,6 +103,15 @@ Each frame is scanned twice: `rigid` (all other atoms fixed) and `relaxed` (neig
 
 Output: `data/simulation/atom_pulling/frame_<number>_<mode>.npz` and plots in `plots/scans/`.
 
+## Force-field pipeline
+
+`force_field_pipeline/` holds a second pipeline, separate from the scripts above.
+It also relaxes the 50 frames and runs MD at 300 K, then adds height scans of selected Si and C atoms and a test of whether the force field predicts which atoms the beam removes in the next frame.
+It uses three FlashCart models as a committee, and its results are tracked in git under `force_field_pipeline/results/`.
+
+See [force_field_pipeline/README.md](force_field_pipeline/README.md) for the steps, main results and limits.
+The figures are in [force_field_pipeline/analysis.ipynb](force_field_pipeline/analysis.ipynb).
+
 ## Toy models
 
 Independent of the experimental data: ideal graphene sheets for testing the models.
@@ -125,13 +134,14 @@ Both accept `.xyz` files; see `--help` for rotation, atom radii and output optio
 ## Repository layout
 
 ```
-data/geometries/     converted experimental data
-data/simulation/     output of the simulation scripts (not tracked)
-models/              FlashCart checkpoints
-notebooks/           data exploration and interactive plots
-plots/               output of the analysis scripts (not tracked)
-scripts/             everything described above
-utils/               model loading and rendering helpers
+data/geometries/        converted experimental data
+data/simulation/        output of the simulation scripts (not tracked)
+force_field_pipeline/   second pipeline with its own README and results
+models/                 FlashCart checkpoints
+notebooks/              data exploration and interactive plots
+plots/                  output of the analysis scripts (not tracked)
+scripts/                the pipeline, toy models and rendering described above
+utils/                  model loading and rendering helpers
 ```
 
 ## References
